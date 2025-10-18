@@ -1,0 +1,22 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+{% include 'HeadComponent.html' %}
+
+<body>
+
+{% include 'NavComponent.html' %}
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.js' %}"></script>
+
+<script>
+    {% include 'js/alert.js' %}
+</script>
+
+</body>
+</html>
