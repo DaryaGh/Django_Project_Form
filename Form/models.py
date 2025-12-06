@@ -49,6 +49,17 @@ class FormSubmission(models.Model):
     def __str__(self):
         return f"{self.first_name} {self.last_name} - {self.email}"
 
+    # متد برای گرفتن لیست مهارت‌ها
+    def get_skills_list(self):
+        if self.skills:
+            return [skill.strip() for skill in self.skills.split(',')]
+        return []
+
+    # متد برای تنظیم مهارت‌ها
+    def set_skills(self, skills_list):
+        self.skills = ', '.join(skills_list)
+
+
     def get_full_name(self):
         return f"{self.first_name} {self.last_name}"
 

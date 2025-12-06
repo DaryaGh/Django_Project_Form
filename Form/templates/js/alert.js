@@ -6,6 +6,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 const bsAlert = new bootstrap.Alert(alert);
                 bsAlert.close();
             }
-        }, 5000);
+        }, 1000);
     });
 });

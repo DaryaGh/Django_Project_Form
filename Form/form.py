@@ -4,68 +4,151 @@ from .models import FormSubmission
 class PersonalInfoForm(forms.ModelForm):
     class Meta:
         model = FormSubmission
-        fields = ['title', 'first_name', 'last_name', 'national_code','email', 'mobile', 'birth_date', 'gender']
-
-        widgets = {
-            'title': forms.Select(attrs={'class': 'form-control'}),
-            'first_name': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Enter your first name',}),
-            'last_name': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Enter your last name',}),
-            'national_code': forms.TextInput(attrs={'class': 'form-control','placeholder': '0123456789'}),
-            'birth_date': forms.DateInput(attrs={'class': 'form-control','type': 'date'}),
-            'gender': forms.Select(attrs={'class': 'form-control'}),
-            'email': forms.EmailInput(attrs={'class': 'form-control','placeholder': 'Enter your email',}),
-            'mobile': forms.TextInput(attrs={'class': 'form-control','placeholder': '09121111111'
-            }),
-        }
+        fields = ['title', 'first_name', 'last_name', 'national_code', 'email', 'mobile', 'birth_date', 'gender']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for field in self.fields:
-            self.fields[field].required = True
-            self.fields[field].widget.attrs['class'] = 'form-control'
+
+        # فیلدهای Select2 single
+        select_fields = ['title', 'gender']
+        for field_name in select_fields:
+            if field_name in self.fields:
+                self.fields[field_name].widget = forms.Select(
+                    attrs={
+                        'class': 'form-control select2-single',
+                        'data-placeholder': f'Select {field_name.replace("_", " ")}'
+                    },
+                    choices=self.fields[field_name].choices
+                )
+
+        for field_name, field in self.fields.items():
+            if field_name not in select_fields:
+                if not isinstance(field.widget, forms.CheckboxInput):
+                    field.widget.attrs['class'] = 'form-control'
+                field.required = True
+
 
 class AddressInfoForm(forms.ModelForm):
     class Meta:
         model = FormSubmission
         fields = ['province', 'city', 'address', 'postal_code']
 
-        widgets = {
-            'province': forms.Select(attrs={'class': 'form-control'}),
-            'city': forms.Select(attrs={'class': 'form-control'}),
-            'address': forms.Textarea(attrs={'class': 'form-control','rows': 3,'placeholder': 'Enter your address',}),
-            'postal_code': forms.TextInput(attrs={'class': 'form-control','placeholder': '1234567890'}),
-        }
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for field in self.fields:
-            self.fields[field].required = True
-            self.fields[field].widget.attrs['class'] = 'form-control'
+
+        # فیلدهای Select2 single
+        select_fields = ['province', 'city']
+        for field_name in select_fields:
+            if field_name in self.fields:
+                self.fields[field_name].widget = forms.Select(
+                    attrs={
+                        'class': 'form-control select2-single',
+                        'data-placeholder': f'Select {field_name.replace("_", " ")}'
+                    },
+                    choices=self.fields[field_name].choices
+                )
+        for field_name, field in self.fields.items():
+            if field_name not in select_fields:
+                if not isinstance(field.widget, forms.CheckboxInput):
+                    field.widget.attrs['class'] = 'form-control'
+                field.required = True
+
 
 class EducationCareerForm(forms.ModelForm):
+    # برای major (آپشن‌های از پیش تعریف شده)
+    MAJOR_CHOICES = [
+        ('computer_science', 'Computer Science'),
+        ('electrical_engineering', 'Electrical Engineering'),
+        ('mechanical_engineering', 'Mechanical Engineering'),
+        ('civil_engineering', 'Civil Engineering'),
+        ('business_administration', 'Business Administration'),
+        ('medicine', 'Medicine'),
+        ('law', 'Law'),
+        ('architecture', 'Architecture'),
+        ('other', 'Other'),
+    ]
+
+    major = forms.ChoiceField(
+        choices=MAJOR_CHOICES,
+        widget=forms.Select(attrs={
+            'class': 'form-control select2-single',
+            'data-placeholder': 'Select your major'
+        }),
+        required=True
+    )
+
+    # برای skills
+    SKILLS_CHOICES = [
+        ('python', 'Python'),
+        ('django', 'Django'),
+        ('javascript', 'JavaScript'),
+        ('react', 'React'),
+        ('vue', 'Vue.js'),
+        ('html_css', 'HTML/CSS'),
+        ('sql', 'SQL'),
+        ('docker', 'Docker'),
+        ('git', 'Git'),
+        ('aws', 'AWS'),
+        ('linux', 'Linux'),
+        ('project_management', 'Project Management'),
+        ('team_leadership', 'Team Leadership'),
+        ('communication', 'Communication'),
+    ]
+
+    skills = forms.MultipleChoiceField(
+        choices=SKILLS_CHOICES,
+        widget=forms.SelectMultiple(attrs={
+            'class': 'form-control select2-multiple',
+            'data-placeholder': 'Select your skills'
+        }),
+        required=True
+    )
+
     class Meta:
         model = FormSubmission
-        fields = ['education', 'major', 'work_experience', 'skills','resume', 'job_history', 'agree_to_terms']
-
-        widgets = {
-            'education': forms.Select(attrs={'class': 'form-control'}),
-            'major': forms.TextInput(attrs={'class': 'form-control','placeholder': 'Enter your major',}),
-            'work_experience': forms.NumberInput(attrs={'class': 'form-control','min': '0','max': '50'}),
-            'job_history': forms.Textarea(attrs={'class': 'form-control','rows': 4,'placeholder': 'Enter your job history',}),
-            'skills': forms.Textarea(attrs={'class': 'form-control','rows': 3,'placeholder': 'Enter your skills',}),
-            'resume': forms.FileInput(attrs={'class': 'form-control','accept': '.pdf,.doc,.docx'}),
-            'agree_to_terms': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-            'project_title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter your project title'}),
-            'project_description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Enter your project description'}),
-        }
+        fields = ['education', 'major', 'work_experience', 'skills', 'resume', 'job_history', 'agree_to_terms',
+                  'status']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        required_fields = ['education', 'major', 'work_experience', 'skills', 'agree_to_terms']
-        for field in required_fields:
-            if field in self.fields:
-                self.fields[field].required = True
-        for field in self.fields:
-            if not isinstance(self.fields[field].widget, forms.CheckboxInput):
-                self.fields[field].widget.attrs['class'] = 'form-control'
+
+        # education با Select2
+        if 'education' in self.fields:
+            self.fields['education'].widget = forms.Select(
+                attrs={
+                    'class': 'form-control select2-single',
+                    'data-placeholder': 'Select education level'
+                },
+                choices=self.fields['education'].choices
+            )
+
+        # status با Select2
+        if 'status' in self.fields:
+            self.fields['status'].widget = forms.Select(
+                attrs={
+                    'class': 'form-control select2-single',
+                    'data-placeholder': 'Select status'
+                },
+                choices=self.fields['status'].choices
+            )
+
+        text_fields = ['work_experience', 'job_history']
+        for field_name in text_fields:
+            if field_name in self.fields:
+                self.fields[field_name].widget.attrs['class'] = 'form-control'
+
+        if 'resume' in self.fields:
+            self.fields['resume'].widget.attrs['class'] = 'form-control'
+
+        if 'agree_to_terms' in self.fields:
+            self.fields['agree_to_terms'].widget.attrs['class'] = 'form-check-input'
+
+        required_fields = ['education', 'major', 'work_experience', 'skills', 'agree_to_terms','status']
+        for field_name in required_fields:
+            if field_name in self.fields:
+                self.fields[field_name].required = True
+
+    def clean_skills(self):
+        # تبدیل لیست مهارت‌ها به رشته متنی برای ذخیره در دیتابیس
+        skills = self.cleaned_data.get('skills', [])
+        return ', '.join(skills)

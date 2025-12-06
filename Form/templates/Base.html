@@ -16,6 +16,24 @@
 
 <script>
     {% include 'js/alert.js' %}
+    {% include 'js/select2-custom.js' %}
+</script>
+
+
+<script src="{% static 'vendor/Jquery/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'vendor/select2/js/select2.min.js' %}"></script>
+<script src="{% static 'vendor/select2/js/select2.min.js' %}"></script>
+
+<script>
+    // فعال کردن Select2 برای تمام select
+    $(document).ready(function() {
+        $('select').select2({
+            theme: 'bootstrap-5',
+            placeholder: 'Please select an option',
+            allowClear: true,
+            width: '100%'
+        });
+    });
 </script>
 
 </body>
